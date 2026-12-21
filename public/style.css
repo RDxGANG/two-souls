@@ -1130,37 +1130,6 @@ button:disabled {
 }
 
 
-/* Fixed Chat Header on Mobile */
-
-@media (max-width: 650px) {
-
-    .chat-container {
-        height: 100dvh;
-        overflow: hidden;
-    }
-
-    .header {
-        
-        top: 0;
-        z-index: 100;
-        flex-shrink: 0;
-    }
-
-    .chat-area {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-    }
-
-    .bottom {
-        position: sticky;
-        bottom: 0;
-        z-index: 100;
-        flex-shrink: 0;
-    }
-
-}
 
 
 /* Android Mobile Keyboard Fix */
