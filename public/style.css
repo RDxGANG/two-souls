@@ -1,3 +1,7 @@
+/* =========================
+   GLOBAL
+========================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -13,7 +17,9 @@ body {
     background: #080817;
     min-height: 100vh;
     color: white;
+    overflow-x: hidden;
 }
+
 
 /* =========================
    HOMEPAGE
@@ -21,9 +27,9 @@ body {
 
 #homePage {
     width: 100%;
-    overflow: hidden;
     background: #080817;
 }
+
 
 /* Navbar */
 
@@ -84,6 +90,18 @@ body {
 .hero-button:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+}
+
+
+/* Hamburger */
+
+#hamburger {
+    display: none;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
 }
 
 
@@ -444,6 +462,7 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 15px;
+    flex-shrink: 0;
 }
 
 .profile {
@@ -480,6 +499,7 @@ body {
 
 .menu-container {
     position: relative;
+    flex-shrink: 0;
 }
 
 .menu {
@@ -502,7 +522,7 @@ body {
     border: 2px solid black;
     border-radius: 12px;
     overflow: hidden;
-    z-index: 10;
+    z-index: 100;
 }
 
 .menu-options button {
@@ -525,6 +545,20 @@ body {
 }
 
 
+/* Theme Toggle */
+
+.theme-toggle {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    background: white;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+
 /* Chat Area */
 
 .chat-area {
@@ -534,6 +568,7 @@ body {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+    overscroll-behavior: contain;
 }
 
 .notice {
@@ -575,10 +610,50 @@ body {
 /* Typing */
 
 #typing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     padding: 5px 20px;
     font-size: 13px;
     color: #159c75;
     height: 25px;
+    flex: 0 0 25px;
+}
+
+.typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 3px;
+}
+
+.typing-dots i {
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: typingBounce 0.8s infinite ease-in-out;
+}
+
+.typing-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.typing-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes typingBounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
 }
 
 
@@ -591,6 +666,7 @@ body {
     padding: 12px;
     border-top: 2px solid black;
     background: white;
+    flex: 0 0 auto;
 }
 
 .bottom input {
@@ -634,140 +710,6 @@ button:disabled {
 }
 
 
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
-
-@media (max-width: 900px) {
-
-    .hero {
-        padding: 80px 7%;
-    }
-
-    .hero-decoration {
-        margin-right: 0;
-        transform: scale(0.8);
-    }
-
-    .navbar {
-        padding: 20px 5%;
-    }
-
-    .nav-links {
-        gap: 15px;
-    }
-
-}
-
-@media (max-width: 650px) {
-
-    .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .nav-links {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 18px;
-    }
-
-    .hero {
-        min-height: auto;
-        padding: 90px 7%;
-    }
-
-    .hero-decoration {
-        display: none;
-    }
-
-    .hero h1 {
-        font-size: 43px;
-    }
-
-    .hero-content > p {
-        font-size: 15px;
-    }
-
-    .how-section,
-    .rules-section,
-    .about-section {
-        padding: 70px 7%;
-    }
-
-    .steps {
-        grid-template-columns: 1fr;
-    }
-
-    .rules-container {
-        grid-template-columns: 1fr;
-    }
-
-    .how-section h2,
-    .rules-section h2,
-    .about-section h2 {
-        font-size: 29px;
-    }
-
-    .footer {
-        padding: 40px 7%;
-    }
-
-    /* Chat */
-
-    .chat-container {
-        max-width: 100%;
-    }
-
-    .preferences {
-        margin: 12px;
-        padding: 18px;
-    }
-
-    .header {
-        padding: 12px;
-    }
-
-    .chat-area {
-        padding: 15px;
-    }
-
-    .message {
-        font-size: 15px;
-        max-width: 85%;
-    }
-
-    .bottom {
-        gap: 7px;
-        padding: 10px;
-    }
-
-    .bottom input {
-        padding: 13px;
-        font-size: 15px;
-    }
-
-}
-
-@media (max-width: 350px) {
-
-    .avatar {
-        width: 42px;
-        height: 42px;
-    }
-
-    .bottom {
-        gap: 5px;
-        padding: 7px;
-    }
-
-    .bottom input {
-        padding: 11px;
-    }
-
-}
 /* Back Home Button */
 
 #backHomeButton {
@@ -777,56 +719,16 @@ button:disabled {
 }
 
 
-/* Hamburger Menu */
+/* Sound Button */
 
-#hamburger {
-    display: none;
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 26px;
-    cursor: pointer;
+#soundToggle {
+    margin-left: 8px;
 }
 
 
-/* Mobile Navigation */
-
-@media (max-width: 650px) {
-
-    #hamburger {
-        display: block;
-    }
-
-    .nav-links {
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        background: #15152f;
-        padding: 20px;
-        border-radius: 12px;
-    }
-
-    .nav-links.mobile-show {
-        display: flex;
-    }
-
-}
-
-/* Theme Toggle */
-
-.theme-toggle {
-    width: 42px;
-    height: 42px;
-    border: 1px solid #ddd;
-    border-radius: 50%;
-    background: white;
-    font-size: 20px;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-
-/* Dark Mode */
+/* =========================
+   DARK MODE
+========================= */
 
 .chat-container.dark-mode {
     background: #111827;
@@ -889,11 +791,11 @@ button:disabled {
     border-color: #64748b;
 }
 
+
 /* =========================
-   NEW FEATURES
+   WELCOME POPUP
 ========================= */
 
-/* Welcome popup */
 .welcome-popup {
     display: none;
     position: fixed;
@@ -956,57 +858,30 @@ button:disabled {
 }
 
 @keyframes popupFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes popupRise {
-    from { transform: translateY(18px) scale(0.97); }
-    to { transform: translateY(0) scale(1); }
+    from {
+        transform: translateY(18px) scale(0.97);
+    }
+
+    to {
+        transform: translateY(0) scale(1);
+    }
 }
 
-/* Message sound button */
-#soundToggle {
-    margin-left: 8px;
-}
 
-/* Animated typing dots */
-#typing {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
+/* =========================
+   CONNECTION ANIMATION
+========================= */
 
-.typing-dots {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    margin-left: 3px;
-}
-
-.typing-dots i {
-    display: block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    animation: typingBounce 0.8s infinite ease-in-out;
-}
-
-.typing-dots i:nth-child(2) {
-    animation-delay: 0.15s;
-}
-
-.typing-dots i:nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-@keyframes typingBounce {
-    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-    30% { transform: translateY(-5px); opacity: 1; }
-}
-
-/* Searching / connection animation */
 .loading-notice {
     display: flex;
     align-items: center;
@@ -1029,12 +904,19 @@ button:disabled {
 }
 
 @keyframes spinnerRotate {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes noticePulse {
-    0%, 100% { opacity: 0.75; }
-    50% { opacity: 1; }
+    0%, 100% {
+        opacity: 0.75;
+    }
+
+    50% {
+        opacity: 1;
+    }
 }
 
 .dark-mode .loading-notice {
@@ -1042,26 +924,143 @@ button:disabled {
     border-color: #8b5cf6;
 }
 
-@media (max-width: 420px) {
-    .header {
-        gap: 6px;
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 900px) {
+
+    .hero {
+        padding: 80px 7%;
     }
 
-    #soundToggle,
-    .theme-toggle {
-        width: 36px;
-        height: 36px;
-        font-size: 17px;
+    .hero-decoration {
+        margin-right: 0;
+        transform: scale(0.8);
     }
 
-    #backHomeButton {
-        padding: 8px !important;
-        margin-right: 4px !important;
+    .navbar {
+        padding: 20px 5%;
+    }
+
+    .nav-links {
+        gap: 15px;
     }
 }
 
 
-/* Mobile Chat Header Fix */
+@media (max-width: 650px) {
+
+    /* Navbar */
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    #hamburger {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        order: 3;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        background: #15152f;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .nav-links.mobile-show {
+        display: flex;
+    }
+
+
+    /* Hero */
+
+    .hero {
+        min-height: auto;
+        padding: 90px 7%;
+    }
+
+    .hero-decoration {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 43px;
+    }
+
+    .hero-content > p {
+        font-size: 15px;
+    }
+
+
+    /* Sections */
+
+    .how-section,
+    .rules-section,
+    .about-section {
+        padding: 70px 7%;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .rules-container {
+        grid-template-columns: 1fr;
+    }
+
+    .how-section h2,
+    .rules-section h2,
+    .about-section h2 {
+        font-size: 29px;
+    }
+
+    .footer {
+        padding: 40px 7%;
+    }
+
+
+    /* Chat */
+
+    .chat-container {
+        max-width: 100%;
+    }
+
+    .preferences {
+        margin: 12px;
+        padding: 18px;
+    }
+
+    .header {
+        padding: 12px;
+    }
+
+    .chat-area {
+        padding: 15px;
+    }
+
+    .message {
+        font-size: 15px;
+        max-width: 85%;
+    }
+
+    .bottom {
+        gap: 7px;
+        padding: 10px;
+    }
+
+    .bottom input {
+        padding: 13px;
+        font-size: 16px;
+    }
+}
+
 
 @media (max-width: 500px) {
 
@@ -1113,6 +1112,7 @@ button:disabled {
     #soundToggle {
         width: 34px;
         height: 34px;
+        font-size: 17px;
         margin: 0;
     }
 
@@ -1129,52 +1129,114 @@ button:disabled {
     }
 }
 
-/* Fixed Chat Layout */
-@media (max-width: 650px) {
 
-    html, body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
+@media (max-width: 420px) {
+
+    #soundToggle,
+    .theme-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
     }
 
+    #backHomeButton {
+        padding: 8px !important;
+        margin-right: 4px !important;
+    }
+}
+
+
+@media (max-width: 350px) {
+
+    .avatar {
+        width: 42px;
+        height: 42px;
+    }
+
+    .bottom {
+        gap: 5px;
+        padding: 7px;
+    }
+
+    .bottom input {
+        padding: 11px;
+    }
+}
+
+
+/* =========================
+   MOBILE CHAT LAYOUT
+========================= */
+
+@media (max-width: 650px) {
+
+    /* Keep homepage scrollable */
+    html,
+    body {
+        width: 100%;
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    #homePage {
+        overflow: visible;
+    }
+
+    /* Chat screen */
     .chat-container {
         position: fixed;
         inset: 0;
         width: 100%;
-        height: 100%;
-        max-height: 100%;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        max-width: 100%;
+        margin: 0;
         display: flex;
         flex-direction: column;
         overflow: hidden;
     }
 
+    /* Preferences */
     .preferences {
-        flex: 0 0 auto;
-    }
-
-    .header {
-        position: relative;
-        flex: 0 0 auto;
-        z-index: 10;
-    }
-
-    .chat-area {
-        flex: 1 1 0;
+        flex: 0 1 auto;
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
     }
 
-    #typing {
-        flex: 0 0 auto;
-    }
-
-    .bottom {
+    /* Header stays at top */
+    .header {
         position: relative;
+        top: auto;
         flex: 0 0 auto;
         z-index: 10;
+    }
+
+    /* Only messages scroll */
+    .chat-area {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Typing indicator */
+    #typing {
+        flex: 0 0 25px;
+    }
+
+    /* Input area stays at bottom */
+    .bottom {
+        position: relative;
+        bottom: auto;
+        flex: 0 0 auto;
+        z-index: 10;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
     .bottom input {
