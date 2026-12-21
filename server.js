@@ -261,24 +261,36 @@ io.on("connection", (socket) => {
     });
 
 
-    // Chat messages
-    socket.on("chat-message", (message) => {
+// Chat messages
+socket.on("chat-message", (message) => {
+    const partner = io.sockets.sockets.get(socket.partner);
 
-        const partner = io.sockets.sockets.get(socket.partner);
+    if (
+        partner &&
+        typeof message === "object" &&
+        typeof message.id === "string" &&
+        typeof message.text === "string" &&
+        message.text.trim().length > 0
+    ) {
+        partner.emit("chat-message", {
+            id: message.id,
+            text: message.text.trim().slice(0, 1000)
+        });
+    }
+});
 
-        if (
-            partner &&
-            typeof message === "string" &&
-            message.trim().length > 0
-        ) {
-            partner.emit(
-                "chat-message",
-                message.trim().slice(0, 1000)
-            );
-        }
+// Message seen notification
+socket.on("message-seen", (messageId) => {
+    const partner = io.sockets.sockets.get(socket.partner);
 
-    });
-
+    if (
+        partner &&
+        typeof messageId === "string" &&
+        messageId.length <= 100
+    ) {
+        partner.emit("message-seen", messageId);
+    }
+});
 
     // Typing
     socket.on("typing", () => {
