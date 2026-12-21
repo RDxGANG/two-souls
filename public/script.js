@@ -128,15 +128,30 @@ socket.on("online-count", (count) => {
 });
 
 
-// Display messages
-function addMessage(text, type) {
+function addMessage(text, type, messageId = null) {
     const message = document.createElement("div");
-
     message.className = "message " + type;
-    message.textContent = text;
+
+    const messageText = document.createElement("span");
+    messageText.textContent = text;
+
+    message.appendChild(messageText);
+
+    if (type === "sent") {
+        const messageStatus = document.createElement("span");
+
+        messageStatus.className = "message-status";
+        messageStatus.textContent = "Sent";
+
+        messageStatus.id = "status-" + messageId;
+
+        message.appendChild(messageStatus);
+    }
 
     chat.appendChild(message);
     chat.scrollTop = chat.scrollHeight;
+
+    return message;
 }
 
 
@@ -291,15 +306,21 @@ socket.on("stranger-left", () => {
 });
 
 
-// Send message
 function sendMessage() {
     const text = input.value.trim();
 
     if (!text || !isConnected || !socket.connected) return;
 
-    addMessage(text, "sent");
+    const messageId = Date.now() + "-" + Math.random()
+        .toString(36).slice(2, 10);
 
-    socket.emit("chat-message", text);
+    addMessage(text, "sent", messageId);
+
+    socket.emit("chat-message", {
+        id: messageId,
+        text: text
+    });
+
     socket.emit("stop-typing");
 
     input.value = "";
@@ -320,8 +341,24 @@ input.addEventListener("keydown", (e) => {
 // Receive message
 socket.on("chat-message", (message) => {
     if (isConnected) {
-        addMessage(message, "received");
+        addMessage(message.text, "received");
+
+        // Tell sender that message has been seen
+        socket.emit("message-seen", message.id);
+
         playMessageSound();
+    }
+});
+
+// Update sender's message status
+socket.on("message-seen", (messageId) => {
+    const statusElement = document.getElementById(
+        "status-" + messageId
+    );
+
+    if (statusElement) {
+        statusElement.textContent = "Seen ✓✓";
+        statusElement.classList.add("seen");
     }
 });
 
