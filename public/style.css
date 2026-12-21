@@ -1130,37 +1130,39 @@ button:disabled {
 }
 
 
-
-
-/* Android Mobile Keyboard Fix */
+/* Android Keyboard Layout Fix */
 
 @media (max-width: 650px) {
 
     .chat-container {
         height: 100vh;
         height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
-        overflow: hidden;
     }
 
     .header {
         position: relative;
-        top: auto;
-        flex-shrink: 0;
+        flex: 0 0 auto;
     }
 
     .chat-area {
-        flex: 1;
+        flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
-        position: relative;
+        overscroll-behavior: contain;
+    }
+
+    #typing {
+        flex: 0 0 25px;
     }
 
     .bottom {
         position: relative;
-        bottom: auto;
-        flex-shrink: 0;
+        flex: 0 0 auto;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
     .bottom input {
