@@ -20,22 +20,16 @@ const allowedLookingCountries = [
     "Other"
 ];
 
+const allowedReactions = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
 
-// Online counter
 function updateOnlineCount() {
     io.emit("online-count", io.engine.clientsCount);
 }
 
-
-// Remove user from queue
 function removeFromQueue(socket) {
-    waitingUsers = waitingUsers.filter(
-        id => id !== socket.id
-    );
+    waitingUsers = waitingUsers.filter(id => id !== socket.id);
 }
 
-
-// Disconnect partner
 function disconnectPartner(socket) {
     const partnerId = socket.partner;
 
@@ -51,51 +45,36 @@ function disconnectPartner(socket) {
     socket.partner = null;
 }
 
-
-// Check matching preferences
 function compatible(user1, user2) {
     const a = user1.preferences;
     const b = user2.preferences;
 
     if (!a || !b) return false;
 
-    // Block check
     if (
         user1.blockedUsers.has(user2.id) ||
         user2.blockedUsers.has(user1.id)
-    ) {
-        return false;
-    }
+    ) return false;
 
-    // Gender matching
     const genderMatch =
-        (a.lookingGender === "Any" ||
-         a.lookingGender === b.gender) &&
-        (b.lookingGender === "Any" ||
-         b.lookingGender === a.gender);
+        (a.lookingGender === "Any" || a.lookingGender === b.gender) &&
+        (b.lookingGender === "Any" || b.lookingGender === a.gender);
 
-    // Country matching
     const countryMatch =
-        (a.lookingCountry === "Any" ||
-         a.lookingCountry === b.country) &&
-        (b.lookingCountry === "Any" ||
-         b.lookingCountry === a.country);
+        (a.lookingCountry === "Any" || a.lookingCountry === b.country) &&
+        (b.lookingCountry === "Any" || b.lookingCountry === a.country);
 
     return genderMatch && countryMatch;
 }
 
-
-// Find stranger
 function findStranger(socket) {
     removeFromQueue(socket);
     disconnectPartner(socket);
 
-    // Keep incompatible users in the queue
     const remainingUsers = [];
 
     while (waitingUsers.length > 0) {
         const strangerId = waitingUsers.shift();
-
         const stranger = io.sockets.sockets.get(strangerId);
 
         if (
@@ -104,18 +83,14 @@ function findStranger(socket) {
             !stranger.partner &&
             stranger.preferences
         ) {
-
             if (compatible(socket, stranger)) {
-
                 socket.partner = stranger.id;
                 stranger.partner = socket.id;
 
                 socket.emit("matched");
                 stranger.emit("matched");
 
-                // Preserve other waiting users
                 waitingUsers.push(...remainingUsers);
-
                 return;
             }
 
@@ -124,7 +99,6 @@ function findStranger(socket) {
     }
 
     waitingUsers.push(...remainingUsers);
-
     waitingUsers.push(socket.id);
 
     socket.emit("waiting");
@@ -171,22 +145,16 @@ io.on("connection", (socket) => {
 
     // Next stranger
     socket.on("next-stranger", () => {
-
         if (!socket.preferences) return;
-
         findStranger(socket);
-
     });
 
 
-    // Disconnect chat without searching again
+    // Disconnect chat
     socket.on("disconnect-chat", () => {
-
         removeFromQueue(socket);
         disconnectPartner(socket);
-
         socket.emit("chat-disconnected");
-
     });
 
 
@@ -201,8 +169,6 @@ io.on("connection", (socket) => {
             return;
         }
 
-        const partnerId = socket.partner;
-
         const validReasons = [
             "Harassment",
             "Inappropriate messages",
@@ -216,8 +182,8 @@ io.on("connection", (socket) => {
 
         console.log("NEW REPORT:", {
             reporter: socket.id,
-            reportedUser: partnerId,
-            reason: reason,
+            reportedUser: socket.partner,
+            reason,
             time: new Date().toISOString()
         });
 
@@ -225,7 +191,6 @@ io.on("connection", (socket) => {
             success: true,
             message: "Report submitted. Thank you."
         });
-
     });
 
 
@@ -241,10 +206,8 @@ io.on("connection", (socket) => {
         }
 
         const partnerId = socket.partner;
-
         const partner = io.sockets.sockets.get(partnerId);
 
-        // Block each other for this session
         socket.blockedUsers.add(partnerId);
 
         if (partner) {
@@ -257,66 +220,98 @@ io.on("connection", (socket) => {
             success: true,
             message: "Stranger blocked successfully."
         });
-
     });
 
 
-// Chat messages
-socket.on("chat-message", (message) => {
-    const partner = io.sockets.sockets.get(socket.partner);
-
-    if (
-        partner &&
-        typeof message === "object" &&
-        typeof message.id === "string" &&
-        typeof message.text === "string" &&
-        message.text.trim().length > 0
-    ) {
-        partner.emit("chat-message", {
-            id: message.id,
-            text: message.text.trim().slice(0, 1000)
-        });
-    }
-});
-
-// Message seen notification
-socket.on("message-seen", (messageId) => {
-    const partner = io.sockets.sockets.get(socket.partner);
-
-    if (
-        partner &&
-        typeof messageId === "string" &&
-        messageId.length <= 100
-    ) {
-        partner.emit("message-seen", messageId);
-    }
-});
-
-    // Typing
-    socket.on("typing", () => {
+    // Send message
+    socket.on("chat-message", (message) => {
 
         const partner = io.sockets.sockets.get(socket.partner);
 
-        if (partner) {
-            partner.emit("typing");
+        if (
+            !partner ||
+            !message ||
+            typeof message.id !== "string" ||
+            typeof message.text !== "string" ||
+            message.id.length > 100 ||
+            !message.text.trim()
+        ) return;
+
+        let replyTo = null;
+
+        if (
+            message.replyTo &&
+            typeof message.replyTo.id === "string" &&
+            typeof message.replyTo.text === "string"
+        ) {
+            replyTo = {
+                id: message.replyTo.id,
+                text: message.replyTo.text.slice(0, 1000)
+            };
         }
 
+        partner.emit("chat-message", {
+            id: message.id,
+            text: message.text.trim().slice(0, 1000),
+            replyTo
+        });
+    });
+
+
+    // Message seen
+    socket.on("message-seen", (messageId) => {
+
+        const partner = io.sockets.sockets.get(socket.partner);
+
+        if (
+            partner &&
+            typeof messageId === "string" &&
+            messageId.length <= 100
+        ) {
+            partner.emit("message-seen", messageId);
+        }
+    });
+
+
+    // Message reaction
+    socket.on("message-reaction", (data) => {
+
+        const partner = io.sockets.sockets.get(socket.partner);
+
+        if (
+            !partner ||
+            !data ||
+            typeof data.messageId !== "string" ||
+            data.messageId.length > 100
+        ) return;
+
+        if (
+            data.emoji !== null &&
+            !allowedReactions.includes(data.emoji)
+        ) return;
+
+        partner.emit("message-reaction", {
+            messageId: data.messageId,
+            emoji: data.emoji
+        });
+    });
+
+
+    // Typing
+    socket.on("typing", () => {
+        const partner = io.sockets.sockets.get(socket.partner);
+        if (partner) partner.emit("typing");
     });
 
 
     // Stop typing
     socket.on("stop-typing", () => {
-
         const partner = io.sockets.sockets.get(socket.partner);
-
-        if (partner) {
-            partner.emit("stop-typing");
-        }
-
+        if (partner) partner.emit("stop-typing");
     });
 
 
-    // Disconnect from server
+    // Disconnect
     socket.on("disconnect", () => {
 
         removeFromQueue(socket);
@@ -325,13 +320,14 @@ socket.on("message-seen", (messageId) => {
         updateOnlineCount();
 
         console.log("User disconnected:", socket.id);
-
     });
 
 });
 
 
 // Start server
-server.listen(3000, () => {
-    console.log("Two Souls running on http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+    console.log("Two Souls running on port " + PORT);
 });
